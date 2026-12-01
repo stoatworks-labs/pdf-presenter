@@ -35,22 +35,22 @@ control surface.*
 
 ## Download
 
-**[v1.7.3](https://github.com/stoatworks-labs/pdf-presenter/releases/tag/v1.7.3)** — prebuilt for macOS, Windows and Linux. Pick your platform:
+**[v1.7.4](https://github.com/stoatworks-labs/pdf-presenter/releases/tag/v1.7.4)** — prebuilt for macOS, Windows and Linux. Pick your platform:
 
 <details>
 <summary><b>macOS</b> — Universal (Apple Silicon + Intel), Apple Silicon, Intel</summary>
 
 | Build | Download | Size |
 | --- | --- | --- |
-| Universal (Apple Silicon + Intel) · .dmg disk image | [`pdf-presenter-1.7.3-universal.dmg`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.3/pdf-presenter-1.7.3-universal.dmg) | 231 MB |
-| Apple Silicon · .dmg disk image | [`pdf-presenter-1.7.3-arm64.dmg`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.3/pdf-presenter-1.7.3-arm64.dmg) | 129 MB |
-| Intel · .dmg disk image | [`pdf-presenter-1.7.3-x64.dmg`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.3/pdf-presenter-1.7.3-x64.dmg) | 136 MB |
-| Universal (Apple Silicon + Intel) · .pkg installer | [`pdf-presenter-lite-1.7.3-macos-universal.pkg`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.3/pdf-presenter-lite-1.7.3-macos-universal.pkg) | 232 MB |
-| Apple Silicon · .pkg installer | [`pdf-presenter-lite-1.7.3-macos-arm64.pkg`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.3/pdf-presenter-lite-1.7.3-macos-arm64.pkg) | 130 MB |
-| Intel · .pkg installer | [`pdf-presenter-lite-1.7.3-macos-x64.pkg`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.3/pdf-presenter-lite-1.7.3-macos-x64.pkg) | 137 MB |
-| Universal (Apple Silicon + Intel) · .zip archive | [`PDF.Presenter-1.7.3-universal-mac.zip`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.3/PDF.Presenter-1.7.3-universal-mac.zip) | 232 MB |
-| Apple Silicon · .zip archive | [`PDF.Presenter-1.7.3-arm64-mac.zip`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.3/PDF.Presenter-1.7.3-arm64-mac.zip) | 130 MB |
-| Intel · .zip archive | [`PDF.Presenter-1.7.3-mac.zip`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.3/PDF.Presenter-1.7.3-mac.zip) | 137 MB |
+| Universal (Apple Silicon + Intel) · .dmg disk image | [`pdf-presenter-1.7.4-universal.dmg`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.4/pdf-presenter-1.7.4-universal.dmg) | 226 MB |
+| Apple Silicon · .dmg disk image | [`pdf-presenter-1.7.4-arm64.dmg`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.4/pdf-presenter-1.7.4-arm64.dmg) | 122 MB |
+| Intel · .dmg disk image | [`pdf-presenter-1.7.4-x64.dmg`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.4/pdf-presenter-1.7.4-x64.dmg) | 129 MB |
+| Universal (Apple Silicon + Intel) · .pkg installer | [`pdf-presenter-lite-1.7.4-macos-universal.pkg`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.4/pdf-presenter-lite-1.7.4-macos-universal.pkg) | 226 MB |
+| Apple Silicon · .pkg installer | [`pdf-presenter-lite-1.7.4-macos-arm64.pkg`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.4/pdf-presenter-lite-1.7.4-macos-arm64.pkg) | 122 MB |
+| Intel · .pkg installer | [`pdf-presenter-lite-1.7.4-macos-x64.pkg`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.4/pdf-presenter-lite-1.7.4-macos-x64.pkg) | 129 MB |
+| Universal (Apple Silicon + Intel) · .zip archive | [`PDF.Presenter-1.7.4-universal-mac.zip`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.4/PDF.Presenter-1.7.4-universal-mac.zip) | 226 MB |
+| Apple Silicon · .zip archive | [`PDF.Presenter-1.7.4-arm64-mac.zip`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.4/PDF.Presenter-1.7.4-arm64-mac.zip) | 122 MB |
+| Intel · .zip archive | [`PDF.Presenter-1.7.4-mac.zip`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.4/PDF.Presenter-1.7.4-mac.zip) | 129 MB |
 
 </details>
 
@@ -59,12 +59,12 @@ control surface.*
 
 | Build | Download | Size |
 | --- | --- | --- |
-| x64 & ARM64 · .exe installer | [`pdf-presenter-1.7.3-setup.exe`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.3/pdf-presenter-1.7.3-setup.exe) | 220 MB |
-| x64 · .exe installer | [`pdf-presenter-1.7.3-x64-setup.exe`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.3/pdf-presenter-1.7.3-x64-setup.exe) | 114 MB |
-| ARM64 · .exe installer | [`pdf-presenter-1.7.3-arm64-setup.exe`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.3/pdf-presenter-1.7.3-arm64-setup.exe) | 107 MB |
-| x64 & ARM64 · portable .exe | [`pdf-presenter-1.7.3-portable.exe`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.3/pdf-presenter-1.7.3-portable.exe) | 220 MB |
-| x64 · portable .exe | [`pdf-presenter-1.7.3-x64-portable.exe`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.3/pdf-presenter-1.7.3-x64-portable.exe) | 113 MB |
-| ARM64 · portable .exe | [`pdf-presenter-1.7.3-arm64-portable.exe`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.3/pdf-presenter-1.7.3-arm64-portable.exe) | 107 MB |
+| x64 & ARM64 · .exe installer | [`pdf-presenter-1.7.4-setup.exe`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.4/pdf-presenter-1.7.4-setup.exe) | 240 MB |
+| x64 · .exe installer | [`pdf-presenter-1.7.4-x64-setup.exe`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.4/pdf-presenter-1.7.4-x64-setup.exe) | 123 MB |
+| ARM64 · .exe installer | [`pdf-presenter-1.7.4-arm64-setup.exe`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.4/pdf-presenter-1.7.4-arm64-setup.exe) | 118 MB |
+| x64 & ARM64 · portable .exe | [`pdf-presenter-1.7.4-portable.exe`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.4/pdf-presenter-1.7.4-portable.exe) | 219 MB |
+| x64 · portable .exe | [`pdf-presenter-1.7.4-x64-portable.exe`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.4/pdf-presenter-1.7.4-x64-portable.exe) | 112 MB |
+| ARM64 · portable .exe | [`pdf-presenter-1.7.4-arm64-portable.exe`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.4/pdf-presenter-1.7.4-arm64-portable.exe) | 107 MB |
 
 </details>
 
@@ -73,10 +73,10 @@ control surface.*
 
 | Build | Download | Size |
 | --- | --- | --- |
-| x64 · .deb package (Debian/Ubuntu) | [`pdf-presenter_1.7.3_amd64.deb`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.3/pdf-presenter_1.7.3_amd64.deb) | 102 MB |
-| ARM64 · .deb package (Debian/Ubuntu) | [`pdf-presenter_1.7.3_arm64.deb`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.3/pdf-presenter_1.7.3_arm64.deb) | 97 MB |
-| x64 · .rpm package (Fedora/RHEL) | [`pdf-presenter-1.7.3.x86_64.rpm`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.3/pdf-presenter-1.7.3.x86_64.rpm) | 91 MB |
-| ARM64 · .rpm package (Fedora/RHEL) | [`pdf-presenter-1.7.3.aarch64.rpm`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.3/pdf-presenter-1.7.3.aarch64.rpm) | 86 MB |
+| x64 · .deb package (Debian/Ubuntu) | [`pdf-presenter_1.7.4_amd64.deb`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.4/pdf-presenter_1.7.4_amd64.deb) | 104 MB |
+| ARM64 · .deb package (Debian/Ubuntu) | [`pdf-presenter_1.7.4_arm64.deb`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.4/pdf-presenter_1.7.4_arm64.deb) | 99 MB |
+| x64 · .rpm package (Fedora/RHEL) | [`pdf-presenter-1.7.4.x86_64.rpm`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.4/pdf-presenter-1.7.4.x86_64.rpm) | 92 MB |
+| ARM64 · .rpm package (Fedora/RHEL) | [`pdf-presenter-1.7.4.aarch64.rpm`](https://github.com/stoatworks-labs/pdf-presenter/releases/download/v1.7.4/pdf-presenter-1.7.4.aarch64.rpm) | 88 MB |
 
 </details>
 
