@@ -11,7 +11,7 @@ A **minimal PDF-only presenter**: a Now/Next presenter view with clickable slide
 on one screen, and a fullscreen output window on another. No slide authoring, no media, no
 show format — you open a PDF and present it.
 
-Public repo, **v1.7.4**, and **field proven** — both builds have been run on real events.
+Public repo, **v1.8.0**, and **field proven** — both builds have been run on real events.
 
 It ships as **two builds from one codebase**: an Electron desktop app, and a hosted
 browser build with no backend at all.
@@ -68,6 +68,13 @@ a capability instead.
   `transitions.ts` depends on `pdf.ts`'s double-buffering: the incoming layer is put into
   its start state *before* the render is awaited, which is only safe because the visible
   canvas keeps showing the old page until the render finishes.
+
+- **A PDF from the OS is pulled, not pushed.** A double-clicked file reaches the main process
+  before the control page exists (`process.argv` on Windows and Linux, `open-file` on macOS,
+  `second-instance` for a later launch). The main process keeps the path and the page asks
+  for it on mount (`pdf:take-requested`, behind `PresenterApi.pdf.onOpenRequested`); the
+  `pdf:open-requested` message is only a nudge for a window that is already up. The app
+  holds a single-instance lock, so a second launch never becomes a second copy.
 
 ## 4. The fullscreen click cannot be removed
 
