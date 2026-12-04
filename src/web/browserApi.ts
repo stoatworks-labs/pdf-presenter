@@ -196,7 +196,9 @@ export const browserApi: PresenterApi = {
   },
 
   pdf: {
-    open: pickPdf
+    open: pickPdf,
+    // Nothing outside the page can hand a browser tab a file.
+    onOpenRequested: noop
   },
 
   output: {

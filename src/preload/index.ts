@@ -26,7 +26,24 @@ const api: PresenterApi = {
   },
 
   pdf: {
-    open: (): Promise<OpenPdfResult | null> => ipcRenderer.invoke('pdf:open')
+    open: (): Promise<OpenPdfResult | null> => ipcRenderer.invoke('pdf:open'),
+    // Pulled, not pushed: the file the app was launched with is requested
+    // before this page exists, so ask once on subscribing and again each
+    // time the main process says there is a new one.
+    onOpenRequested: (callback: (result: OpenPdfResult) => void): Unsubscribe => {
+      let subscribed = true
+      const take = (): void => {
+        ipcRenderer.invoke('pdf:take-requested').then((result: OpenPdfResult | null) => {
+          if (result && subscribed) callback(result)
+        })
+      }
+      ipcRenderer.on('pdf:open-requested', take)
+      take()
+      return (): void => {
+        subscribed = false
+        ipcRenderer.removeListener('pdf:open-requested', take)
+      }
+    }
   },
   output: {
     listDisplays: (): Promise<DisplayInfo[]> => ipcRenderer.invoke('output:list-displays'),

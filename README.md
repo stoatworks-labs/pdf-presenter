@@ -96,6 +96,10 @@ macOS builds are signed and notarised and open normally. The Windows builds are 
 ## What it does
 
 - **Open a PDF**: it renders locally with pdf.js, with no other slide-source integrations
+- **Open from the OS, or by dropping**: drop a PDF on the window to open it, in both builds. In
+  the desktop app, a PDF opened from the file manager (a double-click once the app is the
+  default, or "Open with") loads straight in, and into the window that is already open if the
+  app is running
 - **Presenter view**: a "Now" and "Next" preview side by side, with a horizontal strip of
   thumbnails for every slide below them. Click any thumbnail to jump straight to that slide
 - **Keyboard navigation**: Left/Right, Up/Down and Page Up/Page Down all move a slide, and

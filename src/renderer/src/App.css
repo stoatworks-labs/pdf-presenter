@@ -326,6 +326,30 @@
   font-size: 14px;
 }
 
+/* Shown while a file is dragged over the window. It takes no pointer events,
+   so the drag keeps landing on the shell underneath, whose handlers own it. */
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--sw-stage) 60%, transparent);
+  outline: 3px dashed var(--sw-accent-soft);
+  outline-offset: -14px;
+}
+
+.drop-overlay span {
+  padding: 12px 20px;
+  border-radius: 8px;
+  background: var(--sw-navy);
+  color: var(--sw-navy-ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
 .now-next {
   flex: 3;
   display: flex;

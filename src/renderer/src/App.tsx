@@ -19,6 +19,27 @@ import TransitionControl from './components/TransitionControl'
 import { handleOscAction, allFeedback } from './osc/protocol'
 import type { OscSnapshot, OscSection } from './osc/protocol'
 
+/** Whether a drag carries files at all. The names and types of what is being
+ *  dragged are not readable until the drop, so this is all there is to go on. */
+function dragHasFiles(e: React.DragEvent): boolean {
+  return Array.from(e.dataTransfer.types).includes('Files')
+}
+
+/** A dropped file as the same shape the Open dialog returns. Read in the page,
+ *  so it works the same in the desktop app and the browser build. */
+function readDroppedPdf(file: File): Promise<{ filePath: string; data: string }> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onerror = (): void => reject(reader.error ?? new Error('Could not read the file'))
+    reader.onload = (): void => {
+      // A data: URL is "data:<type>;base64,<bytes>"; the bytes are what loadPdf takes.
+      const url = reader.result as string
+      resolve({ filePath: file.name, data: url.slice(url.indexOf(',') + 1) })
+    }
+    reader.readAsDataURL(file)
+  })
+}
+
 function App(): React.JSX.Element {
   const [fileName, setFileName] = useState<string | null>(null)
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null)
@@ -171,7 +192,8 @@ function App(): React.JSX.Element {
 
   const applyPdfResult = async (result: { filePath: string; data: string }): Promise<void> => {
     const loaded = await loadPdf(result.data)
-    setFileName(result.filePath.split('/').pop() ?? result.filePath)
+    // Either separator: a Windows path has no '/', so the titlebar showed all of it.
+    setFileName(result.filePath.split(/[\\/]/).pop() ?? result.filePath)
     setPdfData(result.data)
     setDoc(loaded)
     setTotalPages(loaded.numPages)
@@ -279,8 +301,60 @@ function App(): React.JSX.Element {
     await applyPdfResult(result)
   }
 
+  // A PDF double-clicked in the OS, or the one the app was started with.
+  // applyPdfResult only calls state setters, so the first render's copy is good
+  // for the life of the subscription.
+  useEffect(() => {
+    return window.api.pdf.onOpenRequested((result) => {
+      applyPdfResult(result).catch((err) => console.error('Failed to open the requested PDF', err))
+    })
+  }, [])
+
+  // Counted, because dragenter and dragleave fire for every element the
+  // pointer crosses: the drag has left the window only when they balance.
+  const dragDepth = useRef(0)
+  const [dropActive, setDropActive] = useState(false)
+
+  const onDragEnter = (e: React.DragEvent): void => {
+    if (!dragHasFiles(e)) return
+    e.preventDefault()
+    dragDepth.current += 1
+    setDropActive(true)
+  }
+  const onDragOver = (e: React.DragEvent): void => {
+    if (!dragHasFiles(e)) return
+    // Without this the drop never fires, and the window navigates to the file.
+    e.preventDefault()
+    e.dataTransfer.dropEffect = 'copy'
+  }
+  const onDragLeave = (e: React.DragEvent): void => {
+    if (!dragHasFiles(e)) return
+    dragDepth.current = Math.max(0, dragDepth.current - 1)
+    if (dragDepth.current === 0) setDropActive(false)
+  }
+  const onDrop = (e: React.DragEvent): void => {
+    if (!dragHasFiles(e)) return
+    e.preventDefault()
+    dragDepth.current = 0
+    setDropActive(false)
+    const file = Array.from(e.dataTransfer.files).find(
+      (f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')
+    )
+    // Anything else dropped here is ignored: the deck on screen stays as it is.
+    if (!file) return
+    readDroppedPdf(file)
+      .then(applyPdfResult)
+      .catch((err) => console.error('Failed to open the dropped PDF', err))
+  }
+
   return (
-    <div className="app-shell">
+    <div
+      className="app-shell"
+      onDragEnter={onDragEnter}
+      onDragOver={onDragOver}
+      onDragLeave={onDragLeave}
+      onDrop={onDrop}
+    >
       <div className="app-titlebar sw-bar">
         <span className="sw-brand">
           <span className="sw-mark" aria-hidden="true">
@@ -373,8 +447,13 @@ function App(): React.JSX.Element {
           </div>
         </>
       ) : (
-        <div className="empty-state">Open a PDF to start presenting.</div>
+        <div className="empty-state">Open a PDF, or drop one here, to start presenting.</div>
       )}
+      {dropActive ? (
+        <div className="drop-overlay" aria-hidden="true">
+          <span>{doc ? 'Drop to open this PDF instead' : 'Drop to open this PDF'}</span>
+        </div>
+      ) : null}
     </div>
   )
 }

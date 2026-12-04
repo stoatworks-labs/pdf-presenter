@@ -204,6 +204,12 @@ a third-party app take over the default-app slot without asking:
 > The status message always says what actually happened. You won't get a fake "done" when the
 > real answer is "you still need to confirm it".
 
+Once it is the default, double-clicking a PDF opens it in PDF Presenter. If the app is already
+running, the PDF opens in the window you have, replacing the deck that was loaded; a second
+copy of the app does not start. "Open with" does the same without making it the default.
+
+You can also **drop a PDF on the window** to open it. That works in the browser build too.
+
 ---
 
 ## Troubleshooting

@@ -95,6 +95,17 @@ export interface PresenterApi {
   pdf: {
     /** Prompt for a PDF and return its bytes, or null if cancelled. */
     open: () => Promise<OpenPdfResult | null>
+    /**
+     * A PDF the backend was asked to open from outside the window: a file
+     * double-clicked in the OS, "Open with", or a second launch of the app.
+     * Called once for a request made before the subscription (the file the
+     * app was started with), then once per later request.
+     *
+     * Never fires in a browser, where nothing outside the page can hand it a
+     * file. A file dropped on the window is not this: the page reads that
+     * itself, in both builds.
+     */
+    onOpenRequested: (callback: (result: OpenPdfResult) => void) => Unsubscribe
   }
 
   output: {

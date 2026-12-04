@@ -9,6 +9,8 @@ import type { OscArg, OscConfig } from '../shared/osc'
 import { fileControl } from './services/fileControl'
 import { setWallpaper } from './services/wallpaper'
 import { setAsDefaultPdfHandler } from './services/defaultPdfHandler'
+import { pdfPathFromArgv } from './services/openRequest'
+import type { OpenPdfResult } from '../shared/api'
 import { collectDiagnostics, init as initDiag, say } from './diag/index.js'
 import { installElectronDiagnostics } from './diag/electron.js'
 
@@ -31,6 +33,12 @@ if (process.argv.includes('--collect-diagnostics')) {
   // stdout, so it can be used in a script; logging went to stderr.
   say.info(collectDiagnostics())
   app.exit(0)
+} else if (!app.requestSingleInstanceLock()) {
+  // Already running: the first instance gets this one's command line through
+  // 'second-instance' and opens the PDF in the window that is already up.
+  // Without the lock, double-clicking a second PDF started a second copy of
+  // the app, which then fought the first for the OSC port.
+  app.quit()
 }
 
 interface DisplayInfo {
@@ -50,6 +58,63 @@ const CONTROL_WINDOW_TITLE = 'PDF Presenter — Control'
 let mainWindow: BrowserWindow | null = null
 let outputWindow: BrowserWindow | null = null
 let latestOutputState: OutputState | null = null
+
+/** A PDF the OS asked for (a double-click, "Open with", a second launch) that
+ *  the control window has not collected yet. Held as a path and read when it
+ *  is collected, so the newest request wins and nothing is read twice. */
+let pendingOpenPath: string | null = null
+
+async function readPdf(filePath: string): Promise<OpenPdfResult> {
+  const data = await readFile(filePath)
+  return { filePath, data: data.toString('base64') }
+}
+
+/**
+ * Open a PDF the OS handed over.
+ *
+ * The control window pulls it ('pdf:take-requested') rather than being sent
+ * it: at launch the request arrives before the page has a listener, and a push
+ * to a page that is still loading is dropped (the Output window's lesson). The
+ * nudge below covers a window that is already up; a window that is not gets
+ * the request when its page mounts.
+ */
+function requestOpen(filePath: string): void {
+  pendingOpenPath = filePath
+  say.info(`open requested: ${filePath}`)
+  if (!app.isReady()) return
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    // macOS with every window closed: the app is still running in the Dock.
+    createWindow()
+    return
+  }
+  if (mainWindow.isMinimized()) mainWindow.restore()
+  mainWindow.show()
+  mainWindow.focus()
+  mainWindow.webContents.send('pdf:open-requested')
+}
+
+// macOS delivers a double-clicked file as an event, and for the launch that
+// started the app it comes before 'ready', so this cannot wait for whenReady.
+app.on('open-file', (event, filePath) => {
+  event.preventDefault()
+  requestOpen(filePath)
+})
+
+app.on('second-instance', (_event, argv, workingDirectory) => {
+  const filePath = pdfPathFromArgv(argv, workingDirectory)
+  if (filePath) {
+    requestOpen(filePath)
+  } else if (mainWindow && !mainWindow.isDestroyed()) {
+    // Started again with no file: bring the running app forward.
+    if (mainWindow.isMinimized()) mainWindow.restore()
+    mainWindow.show()
+    mainWindow.focus()
+  }
+})
+
+// Windows and Linux: the file this launch was started with.
+const launchPdf = pdfPathFromArgv(process.argv, process.cwd())
+if (launchPdf) requestOpen(launchPdf)
 
 // Electron's `dialog.showOpenDialog` has separate overloads for "with parent
 // window" vs "no parent" — passing `BrowserWindow | undefined` satisfies
@@ -292,9 +357,20 @@ app.whenReady().then(() => {
       filters: [{ name: 'PDF', extensions: ['pdf'] }]
     })
     if (result.canceled || result.filePaths.length === 0) return null
-    const filePath = result.filePaths[0]
-    const data = await readFile(filePath)
-    return { filePath, data: data.toString('base64') }
+    return readPdf(result.filePaths[0])
+  })
+  ipcMain.handle('pdf:take-requested', async () => {
+    const filePath = pendingOpenPath
+    pendingOpenPath = null
+    if (!filePath) return null
+    try {
+      return await readPdf(filePath)
+    } catch (err) {
+      // A file that has gone, or an "Open with" on something that is not
+      // readable. The window is up with whatever it had; say why in the log.
+      say.error(`could not open ${filePath}: ${err instanceof Error ? err.message : String(err)}`)
+      return null
+    }
   })
 
   ipcMain.handle('files:get-config', () => fileControl.getConfig())
