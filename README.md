@@ -146,9 +146,13 @@ macOS builds are signed and notarised and open normally. The Windows builds are 
   `/pdfpresenter/slideshow/transition/seteffect`, `/setdirection` and `/setduration`, and it's
   reported back on `/pdfpresenter/slideshow/transition*`
 - **Timed auto-advance**: an optional "advance every N seconds" mode (it stops at the last
-  slide rather than looping), with its own play/pause control next to the OSC settings.
+  slide unless **Loop** is ticked), with its own play/pause control next to the OSC settings.
   `/pdfpresenter/slideshow/pause` and `/resume` suspend and resume it remotely once it's
   turned on
+- **Loop**: a tick box beside auto-advance. With it on, Next from the last slide goes back to
+  the first, whether Next came from the button, a key, a clicker, OSC or the auto-advance
+  timer. `/pdfpresenter/slideshow/loop` sets it remotely (an argument of 1 or 0, or none to
+  toggle), and it's reported back on `/pdfpresenter/slideshow/loop/enabled`
 - **Set as Default PDF App**: a titlebar button so double-clicking a PDF opens it straight in
   this app. What it does depends on the OS, since neither Windows nor macOS lets a third-party
   app take over the default-app slot without asking. On Windows it registers the app as a

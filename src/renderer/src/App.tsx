@@ -40,6 +40,15 @@ function readDroppedPdf(file: File): Promise<{ filePath: string; data: string }>
   })
 }
 
+/** The page a Next lands on, for every way of asking for one: the button, a
+ * key, OSC and the auto-advance timer. With loop on, Next from the last page
+ * goes back to the first; with it off it stays put. */
+function stepForward(page: number, totalPages: number, loop: boolean): number {
+  if (totalPages === 0) return page
+  if (page < totalPages) return page + 1
+  return loop ? 1 : page
+}
+
 function App(): React.JSX.Element {
   const [fileName, setFileName] = useState<string | null>(null)
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null)
@@ -60,6 +69,7 @@ function App(): React.JSX.Element {
   const [autoAdvanceEnabled, setAutoAdvanceEnabled] = useState(false)
   const [autoAdvanceIntervalSec, setAutoAdvanceIntervalSec] = useState(5)
   const [autoAdvancePaused, setAutoAdvancePaused] = useState(false)
+  const [loop, setLoop] = useState(false)
   // Restored from the last session rather than reset to Cut on every launch —
   // see transitionStorage.ts.
   const [transition, setTransitionState] = useState<TransitionSettings>(loadTransitionSettings)
@@ -78,6 +88,7 @@ function App(): React.JSX.Element {
     laserPointerEnabled: false,
     autoAdvanceEnabled: false,
     autoAdvancePaused: false,
+    loop: false,
     transition: loadTransitionSettings()
   })
 
@@ -85,6 +96,19 @@ function App(): React.JSX.Element {
   useEffect(() => {
     totalPagesRef.current = totalPages
   }, [totalPages])
+
+  // A ref for the same reason as totalPagesRef: the key and OSC handlers are
+  // subscribed once and must see the current setting, not the first one.
+  const loopRef = useRef(false)
+  useEffect(() => {
+    loopRef.current = loop
+  }, [loop])
+
+  // Only a functional updater and refs, so the once-subscribed effects below
+  // can hold onto it without going stale.
+  const goNext = (): void => {
+    setCurrentPage((p) => stepForward(p, totalPagesRef.current, loopRef.current))
+  }
 
   // Read by the onAction effect below (subscribed once, [] deps) so a
   // wallpaper request always renders the actually-current page rather than
@@ -135,13 +159,13 @@ function App(): React.JSX.Element {
     })
   }, [])
 
-  // Timed auto-advance — stops at the last page rather than looping back
-  // to the first, matching a presenter's expectation of what "the end of
-  // the deck" means.
+  // Timed auto-advance — stops at the last page unless Loop is on, matching
+  // a presenter's expectation of what "the end of the deck" means. With Loop
+  // on it wraps to the first page and keeps going, as every Next does.
   useEffect(() => {
     if (!autoAdvanceEnabled || autoAdvancePaused || totalPages === 0) return
     const timer = setInterval(() => {
-      setCurrentPage((p) => Math.min(p + 1, totalPagesRef.current || p))
+      goNext()
     }, autoAdvanceIntervalSec * 1000)
     return () => clearInterval(timer)
   }, [autoAdvanceEnabled, autoAdvancePaused, autoAdvanceIntervalSec, totalPages])
@@ -165,6 +189,7 @@ function App(): React.JSX.Element {
       laserPointerEnabled,
       autoAdvanceEnabled,
       autoAdvancePaused,
+      loop,
       transition
     }
     oscSnapshotRef.current = snapshot
@@ -186,6 +211,7 @@ function App(): React.JSX.Element {
     laserPointerEnabled,
     autoAdvanceEnabled,
     autoAdvancePaused,
+    loop,
     transition,
     oscRunning
   ])
@@ -205,7 +231,7 @@ function App(): React.JSX.Element {
     return window.api.osc.onAction((action) => {
       handleOscAction(action, oscSnapshotRef.current, {
         goToPage: (page) => setCurrentPage(page),
-        nextPage: () => setCurrentPage((p) => Math.min(p + 1, totalPagesRef.current || p)),
+        nextPage: goNext,
         previousPage: () => setCurrentPage((p) => Math.max(p - 1, 1)),
         setScreenBlank: (next) => setScreenBlank(next),
         openOutput: () => window.api.output.open(),
@@ -223,6 +249,7 @@ function App(): React.JSX.Element {
             .catch((err) => console.error('Failed to render wallpaper frame', err))
         },
         setAutoAdvancePaused,
+        setLoop,
         setTransition: applyTransition,
         setActionsEnabled: setOscActionsEnabled,
         setFeedbacksEnabled: setOscFeedbacksEnabled,
@@ -257,7 +284,7 @@ function App(): React.JSX.Element {
   const applyControlAction = useCallback((action: ControlKeyAction): void => {
     switch (action) {
       case 'next':
-        setCurrentPage((p) => Math.min(p + 1, totalPagesRef.current || p))
+        goNext()
         break
       case 'previous':
         setCurrentPage((p) => Math.max(p - 1, 1))
@@ -372,9 +399,11 @@ function App(): React.JSX.Element {
             enabled={autoAdvanceEnabled}
             intervalSec={autoAdvanceIntervalSec}
             paused={autoAdvancePaused}
+            loop={loop}
             onEnabledChange={setAutoAdvanceEnabled}
             onIntervalChange={setAutoAdvanceIntervalSec}
             onPausedChange={setAutoAdvancePaused}
+            onLoopChange={setLoop}
           />
           <TransitionControl settings={transition} onChange={setTransitionState} />
           <OscControl
@@ -423,6 +452,7 @@ function App(): React.JSX.Element {
             doc={doc}
             currentPage={currentPage}
             totalPages={totalPages}
+            loop={loop}
             onNavigate={setCurrentPage}
             onPointerPosition={
               laserPointerEnabled ? (pos) => window.api.output.pushLaserPosition(pos) : undefined
@@ -431,8 +461,9 @@ function App(): React.JSX.Element {
           <Transport
             currentPage={currentPage}
             totalPages={totalPages}
+            loop={loop}
             onPrev={() => setCurrentPage((p) => Math.max(p - 1, 1))}
-            onNext={() => setCurrentPage((p) => Math.min(p + 1, totalPagesRef.current || p))}
+            onNext={goNext}
           />
           <div className="thumbnail-strip">
             {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (

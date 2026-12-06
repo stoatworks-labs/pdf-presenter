@@ -169,6 +169,8 @@ interface NowNextProps {
   doc: PDFDocumentProxy | null
   currentPage: number
   totalPages: number
+  /** With loop on, the slide after the last one is the first. */
+  loop: boolean
   onNavigate: (page: number) => void
   /** Only meaningful while the laser pointer is enabled — see SlideSlot's
    * onPointerPosition doc comment. Omitted (not just false) when the
@@ -180,10 +182,13 @@ function NowNext({
   doc,
   currentPage,
   totalPages,
+  loop,
   onNavigate,
   onPointerPosition
 }: NowNextProps): React.JSX.Element {
-  const nextPage = currentPage < totalPages ? currentPage + 1 : null
+  // A one-page deck has no next slide even when looping: Next lands where it is.
+  const wrapPage = loop && totalPages > 1 ? 1 : null
+  const nextPage = currentPage < totalPages ? currentPage + 1 : wrapPage
   const rowRef = useRef<HTMLDivElement>(null)
   const [split, setSplit] = useState(loadNowNextSplit)
   const [dragging, setDragging] = useState(false)

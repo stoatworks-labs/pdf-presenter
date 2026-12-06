@@ -2,9 +2,13 @@ interface Props {
   enabled: boolean
   intervalSec: number
   paused: boolean
+  /** Not part of auto-advance: Loop applies to every Next. It sits here
+   * because a looping deck is nearly always a timed one. */
+  loop: boolean
   onEnabledChange: (enabled: boolean) => void
   onIntervalChange: (seconds: number) => void
   onPausedChange: (paused: boolean) => void
+  onLoopChange: (loop: boolean) => void
 }
 
 /** Timed auto-advance — a genuinely new presenter feature (this app is
@@ -15,9 +19,11 @@ function AutoAdvanceControl({
   enabled,
   intervalSec,
   paused,
+  loop,
   onEnabledChange,
   onIntervalChange,
-  onPausedChange
+  onPausedChange,
+  onLoopChange
 }: Props): React.JSX.Element {
   return (
     <div className="auto-advance-control">
@@ -46,6 +52,13 @@ function AutoAdvanceControl({
           {paused ? 'Resume' : 'Pause'}
         </button>
       )}
+      <label
+        className="auto-advance-checkbox"
+        title="Next from the last slide goes back to the first"
+      >
+        <input type="checkbox" checked={loop} onChange={(e) => onLoopChange(e.target.checked)} />
+        Loop
+      </label>
     </div>
   )
 }

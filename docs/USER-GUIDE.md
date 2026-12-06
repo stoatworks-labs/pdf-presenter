@@ -65,7 +65,15 @@ there are no sections. That's the exporter's doing, not the app's.
 
 ### Timed auto-advance
 
-An optional "advance every N seconds" mode. **It stops at the last slide rather than looping.**
+An optional "advance every N seconds" mode. **It stops at the last slide unless Loop is ticked.**
+
+### Loop
+
+Tick **Loop**, beside the auto-advance control, and Next from the last slide goes back to the
+first. That holds for every Next: the button, the keys, a clicker, OSC and the auto-advance
+timer, so a timed deck runs round until you stop it. The Next preview shows slide 1 while you
+are on the last slide. Previous does not wrap: it still stops at slide 1. Loop is off each
+time the app starts.
 
 ---
 
@@ -223,7 +231,7 @@ You can also **drop a PDF on the window** to open it. That works in the browser 
 | **Browser: Output opened but not fullscreen** | Expected — click the prompt. Nothing else can trigger fullscreen. |
 | **Browser: Output opened on the wrong display** | Window Management permission was refused. Move it yourself. |
 | **Browser: no OSC settings anywhere** | Correct — a web page has no UDP socket. Use the desktop app. |
-| **Auto-advance stopped at the end** | By design; it does not loop. |
+| **Auto-advance stopped at the end** | Tick **Loop** to have it start again from slide 1. |
 | **Windows warns the app is unidentified** | The Windows builds are unsigned — see [UNSIGNED.md](UNSIGNED.md). macOS builds are notarised and open without a warning. |
 | **The transition never plays** | The default is `Cut`, which is no transition. Also check you are watching the **Output** window — the Now/Next panes always cut. |
 | **The direction picker vanished** | Only Push, Wipe, Cover and Uncover read a direction; the other five hide it. Your choice is kept for when you switch back. |

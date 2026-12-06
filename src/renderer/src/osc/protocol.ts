@@ -45,6 +45,9 @@ export interface OscSnapshot {
    * timer, they don't turn the feature on from cold. */
   autoAdvanceEnabled: boolean
   autoAdvancePaused: boolean
+  /** Next from the last slide goes back to the first — for every Next, not
+   * only the auto-advance timer. */
+  loop: boolean
   /** The one global slide transition — there is no per-slide equivalent to
    * report, by design (see shared/transitions.ts). */
   transition: TransitionSettings
@@ -63,6 +66,7 @@ export interface OscHandlers {
   setWallpaper(width?: number, height?: number): void
   /** No-op when autoAdvanceEnabled is false — checked by the dispatcher. */
   setAutoAdvancePaused(paused: boolean): void
+  setLoop(loop: boolean): void
   /** Patched, not replaced: setting the duration must not reset the effect.
    * The dispatcher validates and clamps before calling, so an unknown effect
    * name is dropped rather than arriving here. */
@@ -225,13 +229,20 @@ export function transitionFeedback(s: OscSnapshot): OscMessage[] {
   ]
 }
 
+/** Builds the /pdfpresenter/slideshow/loop/enabled feedback message — a
+ * different address from the action that sets it, as with transitions. */
+export function loopFeedback(s: OscSnapshot): OscMessage[] {
+  return [{ address: '/pdfpresenter/slideshow/loop/enabled', args: [argBool(s.loop)] }]
+}
+
 export function allFeedback(s: OscSnapshot): OscMessage[] {
   return [
     ...presentationFeedback(s),
     ...slideFeedback(s),
     ...sectionFeedback(s),
     ...filesFeedback(s),
-    ...transitionFeedback(s)
+    ...transitionFeedback(s),
+    ...loopFeedback(s)
   ]
 }
 
@@ -353,6 +364,12 @@ export function handleOscAction(
       if (!snapshot.autoAdvanceEnabled) return
       handlers.setAutoAdvancePaused(false)
       return
+    case '/pdfpresenter/slideshow/loop': {
+      // No argument toggles, as with the laser pointer.
+      const on = argToBoolean(args[0])
+      handlers.setLoop(on === undefined ? !snapshot.loop : on)
+      return
+    }
     case '/pdfpresenter/files/setpath': {
       if (!snapshot.filesEnabled) return
       const path = argToString(args[0])
