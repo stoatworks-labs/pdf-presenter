@@ -68,6 +68,12 @@ mac:
   # validation at launch unless disable-library-validation is granted.
   entitlements: build/entitlements.mac.plist
   entitlementsInherit: build/entitlements.mac.plist
+  # Setting the wallpaper goes through System Events. macOS refuses that
+  # without asking unless this string and the entitlement are both there.
+  extendInfo:
+    NSAppleEventsUsageDescription: >-
+      PDF Presenter asks System Events to set the current slide as your desktop
+      wallpaper.
   target:
     - target: dmg
       arch:

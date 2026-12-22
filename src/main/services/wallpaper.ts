@@ -3,6 +3,7 @@ import { tmpdir } from 'os'
 import { join } from 'path'
 import { execFile } from 'child_process'
 import { promisify } from 'util'
+import { checkPermissionsAtLaunch } from '../permissions'
 
 const execFileAsync = promisify(execFile)
 
@@ -34,7 +35,21 @@ export async function setWallpaper(pngBuffer: Buffer): Promise<void> {
     await execFileAsync('osascript', [
       '-e',
       `tell application "System Events" to tell every desktop to set picture to "${escapedPath}"`
-    ])
+    ]).catch((error) => {
+      // macOS asks the first time. Once refused it never asks again, so say why
+      // nothing happened.
+      if (String(error).includes('-1743')) {
+        checkPermissionsAtLaunch([
+          {
+            kind: 'automation',
+            why: 'Without it, a slide cannot be set as the desktop wallpaper.',
+            target: 'com.apple.systemevents',
+            targetName: 'System Events'
+          }
+        ])
+      }
+      throw error
+    })
   } else if (process.platform === 'win32') {
     const escapedPath = filePath.replace(/'/g, "''")
     const script = `

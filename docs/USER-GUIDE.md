@@ -194,7 +194,8 @@ Four OSC features worth knowing:
 - **Laser pointer**: mirrors the presenter's mouse position over the Now preview onto the Output
   window as a glowing dot.
 - **Set wallpaper**: renders the current slide and sets it as the desktop wallpaper on every
-  connected monitor. **macOS and Windows are fully covered; Linux is GNOME-only.**
+  connected monitor. **macOS and Windows are fully covered; Linux is GNOME-only.** The first time,
+  macOS asks whether PDF Presenter may control System Events. The wallpaper needs that.
 
 ---
 
