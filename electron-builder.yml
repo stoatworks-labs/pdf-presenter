@@ -70,7 +70,11 @@ mac:
   entitlementsInherit: build/entitlements.mac.plist
   # Setting the wallpaper goes through System Events. macOS refuses that
   # without asking unless this string and the entitlement are both there.
+  # OSC feedback to another machine needs Local Network access.
   extendInfo:
+    NSLocalNetworkUsageDescription: >-
+      PDF Presenter sends OSC feedback, such as the current slide, to other
+      machines on your network.
     NSAppleEventsUsageDescription: >-
       PDF Presenter asks System Events to set the current slide as your desktop
       wallpaper.

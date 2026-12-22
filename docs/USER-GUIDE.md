@@ -182,6 +182,9 @@ Windows COM add-in, so it works on every platform the app ships for.
 A [Companion module](https://github.com/stoatworks-labs/companion-module-pdf-presenter-lite)
 ships alongside for driving it from a Stream Deck.
 
+On macOS, sending feedback to another machine needs **Local Network** access. The app asks for it
+when OSC is running and the feedback host isn't this Mac.
+
 Four OSC features worth knowing:
 
 - **The transition**: `/pdfpresenter/slideshow/transition/seteffect`, `/setdirection` and

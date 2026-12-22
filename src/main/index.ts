@@ -8,6 +8,8 @@ import { oscControlServer } from './services/oscControlServer'
 import type { OscArg, OscConfig } from '../shared/osc'
 import { fileControl } from './services/fileControl'
 import { setWallpaper } from './services/wallpaper'
+import { localNetworkState } from './local-network'
+import { checkPermissionsAtLaunch } from './permissions'
 import { setAsDefaultPdfHandler } from './services/defaultPdfHandler'
 import { pdfPathFromArgv } from './services/openRequest'
 import type { OpenPdfResult } from '../shared/api'
@@ -172,6 +174,29 @@ function loadRenderer(win: BrowserWindow, mode?: string): void {
   } else {
     win.loadFile(join(__dirname, '../renderer/index.html'), search ? { search } : undefined)
   }
+}
+
+let oscCheck: NodeJS.Timeout | undefined
+
+/**
+ * OSC feedback to another machine needs Local Network access on macOS; feedback
+ * to this one does not. The wait is for the settings field, which saves the host
+ * on every keystroke.
+ */
+function checkOscFeedback(delay = 0): void {
+  clearTimeout(oscCheck)
+  oscCheck = setTimeout(() => {
+    const host = oscControlServer.getConfig().remoteHost.trim()
+    if (!oscControlServer.isRunning()) return
+    if (!host || /^(localhost|127\.[\d.]+|::1)$/i.test(host)) return
+    checkPermissionsAtLaunch([
+      {
+        kind: 'local-network',
+        why: `Without it, OSC feedback cannot reach ${host}.`,
+        probe: localNetworkState
+      }
+    ])
+  }, delay)
 }
 
 function createWindow(): void {
@@ -346,8 +371,11 @@ app.whenReady().then(() => {
       mainWindow.webContents.send('osc:status-changed', running)
     }
   })
-  oscControlServer.loadConfig().then((config) => {
-    if (config.autoStart) oscControlServer.start()
+  oscControlServer.loadConfig().then(async (config) => {
+    if (!config.autoStart) return
+    await oscControlServer.start()
+    if (mainWindow?.isVisible()) checkOscFeedback()
+    else mainWindow?.once('show', () => checkOscFeedback())
   })
   fileControl.loadConfig()
 
@@ -411,13 +439,19 @@ app.whenReady().then(() => {
     outputWindow?.webContents.send('output:laser-position', position)
   })
 
-  ipcMain.handle('osc:start', () => oscControlServer.start())
+  ipcMain.handle('osc:start', async () => {
+    await oscControlServer.start()
+    checkOscFeedback()
+  })
   ipcMain.handle('osc:stop', () => oscControlServer.stop())
   ipcMain.handle('osc:is-running', () => oscControlServer.isRunning())
   ipcMain.handle('osc:get-config', () => oscControlServer.getConfig())
-  ipcMain.handle('osc:set-config', (_e, next: Partial<OscConfig>) =>
-    oscControlServer.setConfig(next)
-  )
+  ipcMain.handle('osc:set-config', async (_e, next: Partial<OscConfig>) => {
+    const before = oscControlServer.getConfig().remoteHost
+    const config = await oscControlServer.setConfig(next)
+    if (config.remoteHost !== before) checkOscFeedback(2000)
+    return config
+  })
   ipcMain.handle('osc:send', (_e, address: string, args: OscArg[]) =>
     oscControlServer.send(address, args)
   )
