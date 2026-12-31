@@ -49,5 +49,8 @@
     "react-dom": "^19.3.1",
     "typescript": "~6.0.3",
     "vite": "^8.4.4"
+  },
+  "overrides": {
+    "tar": "^8.2.3"
   }
 }
